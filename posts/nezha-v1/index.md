@@ -3,7 +3,7 @@
 
 [哪吒监控](https://nezha.wiki)，开发大佬给力，发版频繁，也就伴随着可能的不稳定，生存在风雨飘摇中，也随着这次升级V1较稳定的版本，记录下升级的注意点及常用配置备份，供参考。
 
-&lt;!--more--&gt;
+<!--more-->
 
 ## 一 注意点（对比V0与V1）
 
@@ -30,7 +30,7 @@ location ~* ^/api/v1/ws/(server|terminal|file)(.*)$ {
     proxy_set_header nz-realip $remote_addr;
     proxy_set_header Origin https://$host;
     proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection &#34;upgrade&#34;;
+    proxy_set_header Connection "upgrade";
     proxy_read_timeout 3600s;
     proxy_send_timeout 3600s;
     proxy_pass http://$server:$port;

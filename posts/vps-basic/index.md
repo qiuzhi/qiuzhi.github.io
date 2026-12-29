@@ -3,7 +3,7 @@
 
 记录玩VPS的点滴。
 
-&lt;!--more--&gt;
+<!--more-->
 
 ## 一 简介
 
@@ -17,19 +17,19 @@
 
 ```bash
 curl -O https://raw.githubusercontent.com/bin456789/reinstall/main/reinstall.sh
-sudo chmod &#43;x ./reinstall.sh
+sudo chmod +x ./reinstall.sh
 sudo ./reinstall.sh debian 12
 ```
 
 或者
 
 ```bash
-wget --no-check-certificate -qO InstallNET.sh &#39;https://raw.githubusercontent.com/leitbogioro/Tools/master/Linux_reinstall/InstallNET.sh&#39; &amp;&amp; chmod a&#43;x InstallNET.sh &amp;&amp; bash InstallNET.sh -debian 12 -pwd &#39;1qaz@WSX&#39;
+wget --no-check-certificate -qO InstallNET.sh 'https://raw.githubusercontent.com/leitbogioro/Tools/master/Linux_reinstall/InstallNET.sh' && chmod a+x InstallNET.sh && bash InstallNET.sh -debian 12 -pwd '1qaz@WSX'
 ```
 
 ### 3 Debian
 
-&gt; 适用版本：11（Bullseye）、12
+> 适用版本：11（Bullseye）、12
 
 #### 3.1 修改语言设置成英文
 
@@ -42,8 +42,8 @@ vi /etc/default/locale
 将对应内容修改为：
 
 ```txt
-LANG=&#34;en_US.UTF-8&#34;
-LANGUAGE=&#34;en_US:en&#34;
+LANG="en_US.UTF-8"
+LANGUAGE="en_US:en"
 ```
 
 更新：
@@ -63,17 +63,17 @@ uname -r
 #### 3.3 开启SSH登录
 
 ```bash
-sed -i &#39;s/#PermitRootLogin prohibit-password/PermitRootLogin yes/g&#39; /etc/ssh/sshd_config
+sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/g' /etc/ssh/sshd_config
 systemctl restart ssh
 ```
 
 #### 3.4 更新系统包
 
 ```bash
-apt update -y &amp;&amp; apt upgrade -y
+apt update -y && apt upgrade -y
 ```
 
-{{&lt; admonition question &#34;`apt-get update失败 Err:1 http://archive.ubuntu.com/ubuntu xenial InRelease`&#34;&gt;}}
+{{< admonition question "`apt-get update失败 Err:1 http://archive.ubuntu.com/ubuntu xenial InRelease`">}}
 
 出现此问题，一般是因为DNS设置的问题，将DNS设置为 *8.8.8.8*
 
@@ -86,7 +86,7 @@ cat /etc/resolv.conf
 通过下面命令修改DNS
 
 ```bash
-echo &#34;nameserver 8.8.8.8&#34; | tee /etc/resolv.conf &gt; /dev/null
+echo "nameserver 8.8.8.8" | tee /etc/resolv.conf > /dev/null
 ```
 
 修改后再次查看
@@ -98,7 +98,7 @@ nameserver 8.8.8.8
 
 说明设置成功。
 
-{{&lt; /admonition &gt;}}
+{{< /admonition >}}
 
 #### 3.5 更改主机名
 
@@ -232,13 +232,13 @@ systemctl start ssh.service
 #### 3.9 查看系统端口状态
 
 ```bash
-sudo netstat -tulnp | grep &lt;port_number&gt;
+sudo netstat -tulnp | grep <port_number>
 ```
 
 或者
 
 ```bash
-sudo ss -tulw | grep &lt;port_number&gt;
+sudo ss -tulw | grep <port_number>
 ```
 
 #### 3.10 BBR
@@ -267,7 +267,7 @@ net.ipv4.tcp_congestion_control = bbr
 在对系统进行任何更改之前，更新它以确保您拥有最新的软件包和安全修复程序至关重要。为此，请运行以下命令：
 
 ```bash
-sudo apt update &amp;&amp; sudo apt-get upgrade
+sudo apt update && sudo apt-get upgrade
 ```
 
 第 2 步：检查是否支持 BBR
@@ -283,8 +283,8 @@ sudo modprobe tcp_bbr
 要启用 BBR，请运行以下命令：
 
 ```bash
-sudo sh -c &#39;echo &#34;net.core.default_qdisc=fq&#34; &gt;&gt; /etc/sysctl.conf&#39;
-sudo sh -c &#39;echo &#34;net.ipv4.tcp_congestion_control=bbr&#34; &gt;&gt; /etc/sysctl.conf&#39;
+sudo sh -c 'echo "net.core.default_qdisc=fq" >> /etc/sysctl.conf'
+sudo sh -c 'echo "net.ipv4.tcp_congestion_control=bbr" >> /etc/sysctl.conf'
 ```
 
 这些命令会将默认排队规则设置为 fq 并启用 BBR 作为拥塞控制算法。
@@ -317,10 +317,10 @@ net.ipv4.tcp_congestion_control = bbr
 #### 3.11.1 swap file（交换文件）
 
 ```bash
-sudo bash -c &#39;
+sudo bash -c '
 set -e
 
-swapoff /swapfile 2&gt;/dev/null || true
+swapoff /swapfile 2>/dev/null || true
 rm -f /swapfile
 
 fallocate -l 4G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=4096
@@ -328,13 +328,13 @@ chmod 600 /swapfile
 mkswap /swapfile
 swapon /swapfile
 
-grep -q &#34;^/swapfile &#34; /etc/fstab || echo &#34;/swapfile none swap sw 0 0&#34; &gt;&gt; /etc/fstab
+grep -q "^/swapfile " /etc/fstab || echo "/swapfile none swap sw 0 0" >> /etc/fstab
 
 sysctl vm.swappiness=70
-echo &#34;vm.swappiness=70&#34; &gt; /etc/sysctl.d/99-swap.conf
+echo "vm.swappiness=70" > /etc/sysctl.d/99-swap.conf
 
 free -h
-&#39;
+'
 ```
 
 ### 4 系统通用
@@ -361,7 +361,7 @@ curl -6 ip.sb
 IP质量体检报告：
 
 ```bash
-bash &lt;(curl -Ls IP.Check.Place)
+bash <(curl -Ls IP.Check.Place)
 ```
 
 #### 4.3 测试脚本
@@ -371,7 +371,7 @@ bash &lt;(curl -Ls IP.Check.Place)
 github项目地址：https://github.com/LloydAsp/NodeQuality
 
 ```bash
-bash &lt;(curl -sL https://run.NodeQuality.com)
+bash <(curl -sL https://run.NodeQuality.com)
 ```
 
 #### 4.4 添加 SWAP
@@ -381,7 +381,7 @@ swap 是 Linux 中的虚拟内存，用于扩充物理内存不足而用来存�
 这个虚拟内存对于内存小的 VPS 非常有必要，可以提高我们的运行效率。`建议设置为实际ram的 2 倍。`
 
 ```bash
-wget -O box.sh https://raw.githubusercontent.com/BlueSkyXN/SKY-BOX/main/box.sh &amp;&amp; chmod &#43;x box.sh &amp;&amp; clear &amp;&amp; ./box.sh
+wget -O box.sh https://raw.githubusercontent.com/BlueSkyXN/SKY-BOX/main/box.sh && chmod +x box.sh && clear && ./box.sh
 ```
 
 #### 4.5 哪吒监控
@@ -410,7 +410,7 @@ docker -v
 
 ```bash
 #https://linuxmirrors.cn/other/
-bash &lt;(curl -sSL https://linuxmirrors.cn/docker.sh)
+bash <(curl -sSL https://linuxmirrors.cn/docker.sh)
 #使用阿里云镜像安装
 curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
 #使用 Azure 中国镜像安装
@@ -420,9 +420,9 @@ curl -fsSL https://get.docker.com | bash -s docker --mirror AzureChinaCloud
 Docker-compose 安装
 
 ```bash
-curl -L https://github.com/docker/compose/releases/latest/download/docker-compose-Linux-x86_64 &gt; /usr/local/bin/docker-compose
-curl -L https://github.com/docker/compose/releases/latest/download/docker-compose-Linux-aarch64 &gt; /usr/local/bin/docker-compose
-sudo chmod &#43;x /usr/local/bin/docker-compose
+curl -L https://github.com/docker/compose/releases/latest/download/docker-compose-Linux-x86_64 > /usr/local/bin/docker-compose
+curl -L https://github.com/docker/compose/releases/latest/download/docker-compose-Linux-aarch64 > /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
 docker-compose --version
 ```
 
@@ -431,17 +431,17 @@ docker-compose --version
 以下配置会增加一段自定义内网 IPv6 地址，开启容器的 IPv6 功能，以及限制日志文件大小，防止 Docker 日志塞满硬盘（泪的教训）：
 
 ```bash
-cat &gt; /etc/docker/daemon.json &lt;&lt;EOF
+cat > /etc/docker/daemon.json <<EOF
 {
-    &#34;log-driver&#34;: &#34;json-file&#34;,
-    &#34;log-opts&#34;: {
-        &#34;max-size&#34;: &#34;20m&#34;,
-        &#34;max-file&#34;: &#34;3&#34;
+    "log-driver": "json-file",
+    "log-opts": {
+        "max-size": "20m",
+        "max-file": "3"
     },
-    &#34;ipv6&#34;: true,
-    &#34;fixed-cidr-v6&#34;: &#34;fd00:dead:beef:c0::/80&#34;,
-    &#34;experimental&#34;:true,
-    &#34;ip6tables&#34;:true
+    "ipv6": true,
+    "fixed-cidr-v6": "fd00:dead:beef:c0::/80",
+    "experimental":true,
+    "ip6tables":true
 }
 EOF
 ```
@@ -461,19 +461,19 @@ systemctl restart docker
 使用下面命令可以查看容器详细信息，里面包含 IP 地址信息：
 
 ```bash
-docker inspect &lt;container id&gt;
+docker inspect <container id>
 ```
 
 或者使用下面命令直接输出 IP 地址信息：
 
 ```bash
-docker inspect --format &#39;{{ .NetworkSettings.IPAddress }}&#39; &lt;container id&gt;
+docker inspect --format '{{ .NetworkSettings.IPAddress }}' <container id>
 ```
 
 或者：
 
 ```bash
-docker inspect -f &#39;{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}&#39; &lt;container id&gt;
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container id>
 ```
 
 查询全部容器 IP 地址：
@@ -481,25 +481,25 @@ docker inspect -f &#39;{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}&
 下面三个命令，任选其一即可：
 
 ```bash
-docker inspect -f &#39;{{.Name}} - {{.NetworkSettings.IPAddress }}&#39; $(docker ps -aq)
+docker inspect -f '{{.Name}} - {{.NetworkSettings.IPAddress }}' $(docker ps -aq)
 ```
 
 或者：
 
 ```bash
-docker inspect -f &#39;{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}&#39; $(docker ps -aq)
+docker inspect -f '{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $(docker ps -aq)
 ```
 
 或者：
 
 ```bash
-docker inspect --format=&#39;{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}&#39; $(docker ps -aq)
+docker inspect --format='{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $(docker ps -aq)
 ```
 
 ##### 4.7.3 进入 Docker 容器内部
 
 ```bash
-docker exec -it &lt;container id&gt; /bin/bash
+docker exec -it <container id> /bin/bash
 ```
 
 #### 4.9 ZeroTier
@@ -537,37 +537,37 @@ zerotier-cli join (网络ID)
 各大一键脚本，自选一即可。
 
 FSCARMEN :
- - 首次运行 wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh &amp;&amp; bash menu.sh
+ - 首次运行 wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh && bash menu.sh
  - 日常维护 warp
 
 P3TERX :
- - 首次运行 bash &lt;(curl -fsSL git.io/warp.sh) menu
+ - 首次运行 bash <(curl -fsSL git.io/warp.sh) menu
  - 日常维护 bash warp.sh
 
 WARP-GO :
- - 首次运行 wget -N https://raw.githubusercontent.com/fscarmen/warp/main/warp-go.sh &amp;&amp; bash warp-go.sh
+ - 首次运行 wget -N https://raw.githubusercontent.com/fscarmen/warp/main/warp-go.sh && bash warp-go.sh
  - 日常维护 warp-go
 
 MISAKA :
- - 首次运行 wget -N https://gitlab.com/Misaka-blog/warp-script/-/raw/main/warp.sh &amp;&amp; bash warp.sh
+ - 首次运行 wget -N https://gitlab.com/Misaka-blog/warp-script/-/raw/main/warp.sh && bash warp.sh
  - 日常维护 bash warp.sh
 
-&gt; **开启效果**
-&gt;
-&gt; 无 - IPv4 不支持 | IPv6 支持 | ~1Gbps | 无解锁
-&gt;
-&gt; IPv4 Only &#43; IPv6 优先(默认) - IPv4 支持 | IPv6 支持 | 优先 IPv6 (~1Gbps), 否则 IPv4 (~200Mbps) | 无解锁&lt;br&gt;
-&gt; IPv4 Only &#43; IPv4 优先 - IPv4 支持 | IPv6 支持 | 优先 IPv4 (~200Mbps), 否则 IPv6 (~1Gbps) | WARP解锁
-&gt;
-&gt; 双栈 &#43; IPv6 优先(默认) - IPv4 支持 | IPv6 支持 | ~200Mbps | WARP解锁 (部分)&lt;br&gt;
-&gt; 双栈 &#43; IPv4 优先(默认) - IPv4 支持 | IPv6 支持 | ~200Mbps | WARP解锁
+> **开启效果**
+>
+> 无 - IPv4 不支持 | IPv6 支持 | ~1Gbps | 无解锁
+>
+> IPv4 Only + IPv6 优先(默认) - IPv4 支持 | IPv6 支持 | 优先 IPv6 (~1Gbps), 否则 IPv4 (~200Mbps) | 无解锁<br>
+> IPv4 Only + IPv4 优先 - IPv4 支持 | IPv6 支持 | 优先 IPv4 (~200Mbps), 否则 IPv6 (~1Gbps) | WARP解锁
+>
+> 双栈 + IPv6 优先(默认) - IPv4 支持 | IPv6 支持 | ~200Mbps | WARP解锁 (部分)<br>
+> 双栈 + IPv4 优先(默认) - IPv4 支持 | IPv6 支持 | ~200Mbps | WARP解锁
 
 #### 4.11 打包迁移
 
 只打包 `~/container` 目录下 `hermes` 文件夹
 
 ```bash
-tar -C ~/container -zcvf hermes-data-$(date &#43;%F).tar.gz hermes
+tar -C ~/container -zcvf hermes-data-$(date +%F).tar.gz hermes
 ```
 
 解压到当前目录 `hermes` 文件夹

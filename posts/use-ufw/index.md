@@ -11,7 +11,7 @@ Debian10 附赠UFW防火墙配置工具，用于管理iptables，不过更加友
 
 本文环境：Debian11 默认root 权限
 
-&lt;!--more--&gt;
+<!--more-->
 
 ## 使用UFW
 
@@ -34,7 +34,7 @@ ufw防火墙默认阻止所有传入和转发流量，允许所有出站流量�
 # 查看软件安装包
 ufw app list
 # 查看相应配置文件
-ufw app info &#39;SSH&#39;
+ufw app info 'SSH'
 ```
 
 ### 开启UFW
@@ -109,7 +109,7 @@ ufw allow http
 # 指定协议端口
 ufw allow 80/tcp
 # 如安装了Nginx可使用
-ufw allow &#39;Nginx HTTP&#39;
+ufw allow 'Nginx HTTP'
 ```
 
 ### 查看当前已添加规则
@@ -169,7 +169,7 @@ connections. Proceed with operation (y|n)?
 
 ## 问题解决
 
-{{&lt; admonition question &#34;Docker 在UFW中的网络处理&#34;&gt;}}
+{{< admonition question "Docker 在UFW中的网络处理">}}
 
 安装了Docker后，涉及Docker网络放通存在变化，可以查以下资料适配。
 
@@ -180,7 +180,7 @@ connections. Proceed with operation (y|n)?
 
 #安装 ufw-docker 工具
 sudo wget -O /usr/local/bin/ufw-docker https://github.com/chaifeng/ufw-docker/raw/master/ufw-docker
-chmod &#43;x /usr/local/bin/ufw-docker
+chmod +x /usr/local/bin/ufw-docker
 
 #使用下列命令来修改 ufw 的 after.rules 文件
 ufw-docker install
@@ -208,9 +208,9 @@ ufw allow in on tailscale0
 ufw allow from 192.168.x.0/24 to any
 ```
 
-&gt; 注意，ufw-docker未解决IPv6入访问题，若有需求，可参考 [Add IPv6 support #92](https://github.com/chaifeng/ufw-docker/pull/92) ，自行调整。
+> 注意，ufw-docker未解决IPv6入访问题，若有需求，可参考 [Add IPv6 support #92](https://github.com/chaifeng/ufw-docker/pull/92) ，自行调整。
 
-{{&lt; /admonition &gt;}}
+{{< /admonition >}}
 
 ---
 

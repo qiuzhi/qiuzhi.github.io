@@ -1,11 +1,11 @@
-# 从&#34;能连上&#34;到&#34;能管理&#34;：我折腾 Tailscale 的完整过程
+# 从"能连上"到"能管理"：我折腾 Tailscale 的完整过程
 
 
 一开始，我只想解决一个具体问题：让 Hermes 能通过 SSH 管理宿主机和其他 VPS，同时尽量不把个人 SSH 私钥交给容器里的模型。
 
-这个问题后来牵出了 Tailscale、Docker 网络、Tailscale SSH、子网路由、IP Pool、ZeroTier 和 EasyTier。真正有价值的结论，不是记住&#34;某个参数怎么写&#34;，而是把几个经常混在一起的问题拆开：网络是否可达、由谁发起连接、SSH 如何认证，以及家庭局域网如何安全转发出去。
+这个问题后来牵出了 Tailscale、Docker 网络、Tailscale SSH、子网路由、IP Pool、ZeroTier 和 EasyTier。真正有价值的结论，不是记住"某个参数怎么写"，而是把几个经常混在一起的问题拆开：网络是否可达、由谁发起连接、SSH 如何认证，以及家庭局域网如何安全转发出去。
 
-&lt;!--more--&gt;
+<!--more-->
 
 ## 一 起点：让 Hermes 访问宿主机与 VPS
 
@@ -54,7 +54,7 @@ Tailscale SSH
 
 ZeroTier 更像一个虚拟交换网络。它的规则、Tag、Capability 和 Flow Rules 都很灵活，在某些二层网络、广播、组播和 mDNS 场景下更友好。
 
-但 ZeroTier 的网络身份不会自动变成 Linux 的 SSH 身份。它可以控制&#34;能否访问目标机器的 22 端口&#34;，却不能替代 SSH 私钥、SSH Agent 或证书。
+但 ZeroTier 的网络身份不会自动变成 Linux 的 SSH 身份。它可以控制"能否访问目标机器的 22 端口"，却不能替代 SSH 私钥、SSH Agent 或证书。
 
 新版 Central（`central.zerotier.com`）引入了 Organizations 和新的 Flow Rules 模板，管理界面比旧版更现代，但核心协议仍是虚拟二层网络。ZeroTier 的优势没有本质变化，仍然集中在：
 
@@ -66,7 +66,7 @@ ZeroTier 更像一个虚拟交换网络。它的规则、Tag、Capability 和 Fl
 
 EasyTier 更适合希望自行控制节点、中继和地址规划的人。它支持 P2P、公共节点、自建节点、子网代理和 OpenWrt/LuCI 相关方案，也可以使用自行规划的虚拟网段。
 
-但它同样没有 Tailscale SSH。EasyTier 能解决&#34;网络如何连接&#34;，不能解决&#34;SSH 如何免传统私钥登录&#34;。
+但它同样没有 Tailscale SSH。EasyTier 能解决"网络如何连接"，不能解决"SSH 如何免传统私钥登录"。
 
 另外，EasyTier 主模式是 TUN，也就是三层 IP 网络；它目前不能原样替代 ZeroTier 的完整二层虚拟以太网能力。像 mDNS 广播、ARP、NetBIOS、AirPrint 自动发现这类依赖二层帧的协议，EasyTier 会缺失。
 
@@ -113,7 +113,7 @@ Docker 版 Tailscale 可以正常运行，但如果目标是：
 - 多个 Exit Node 抢默认路由；
 - Docker 容器内外看到的接口不一样。
 
-因此，不要把&#34;三套网络都装到每一台设备上&#34;。更合理的做法是按区域分工：
+因此，不要把"三套网络都装到每一台设备上"。更合理的做法是按区域分工：
 
 ```text
 国外 VPS：Tailscale 为主
@@ -140,7 +140,7 @@ ZeroTier：10.200.0.0/24（按需）
 应当直接使用：
 
 ```bash
-tailscale ping &lt;目标 Tailscale IP&gt;
+tailscale ping <目标 Tailscale IP>
 ```
 
 例如：
@@ -180,7 +180,7 @@ peer-relay(...)
 idle, tx ... rx ...
 ```
 
-这不表示&#34;没有直连&#34;，而是当前连接处于空闲状态，输出省略了实时路径信息。
+这不表示"没有直连"，而是当前连接处于空闲状态，输出省略了实时路径信息。
 
 持续产生流量后再查看：
 
@@ -203,17 +203,17 @@ active; direct 198.23.242.105:41641
 使用中继时，会显示：
 
 ```text
-active; relay &#34;xxx&#34;
+active; relay "xxx"
 ```
 
-从外部判断连接是否直连时，不要只看 `ping` 延迟。`tailscale ping` 的返回更直接：出现 `via DERP(...)` 或 `peer-relay(...)` 就不是直连；出现 `via &lt;公网IP&gt;:&lt;端口&gt;` 则大概率已经直连。
+从外部判断连接是否直连时，不要只看 `ping` 延迟。`tailscale ping` 的返回更直接：出现 `via DERP(...)` 或 `peer-relay(...)` 就不是直连；出现 `via <公网IP>:<端口>` 则大概率已经直连。
 
 ## 五 通过命令输出判断直连与中继
 
 可以从两个层面判断：
 
 - **ICMP 直连**：`tailscale ping` 输出里出现 `direct`；
-- **UDP 打洞成功**：输出里出现 `via &lt;公网IP&gt;:&lt;端口&gt;`。
+- **UDP 打洞成功**：输出里出现 `via <公网IP>:<端口>`。
 
 例如输出：
 
@@ -335,10 +335,10 @@ Policy 中可以配置：
 
 ```json
 {
-  &#34;nodeAttrs&#34;: [
+  "nodeAttrs": [
     {
-      &#34;target&#34;: [&#34;autogroup:admin&#34;],
-      &#34;ipPool&#34;: [&#34;100.98.76.0/24&#34;]
+      "target": ["autogroup:admin"],
+      "ipPool": ["100.98.76.0/24"]
     }
   ]
 }
@@ -355,7 +355,7 @@ Tailscale 默认从 `100.64.0.0/10` 中随机分配地址。这个范围太大�
 这里有两个关键点：
 
 - IP Pool 目前是 **beta** 功能；
-- **安装时不能指定某个具体 IP**，只能通过 `tag` 间接决定&#34;从哪个 /24 里自动拿一个&#34;。
+- **安装时不能指定某个具体 IP**，只能通过 `tag` 间接决定"从哪个 /24 里自动拿一个"。
 
 假设想把地址按用途分开：
 
@@ -369,23 +369,23 @@ tag:home         →  100.98.78.0/24
 
 ```json
 {
-  &#34;tagOwners&#34;: {
-    &#34;tag:vps-oversea&#34;: [&#34;autogroup:admin&#34;],
-    &#34;tag:vps-cn&#34;: [&#34;autogroup:admin&#34;],
-    &#34;tag:home&#34;: [&#34;autogroup:admin&#34;]
+  "tagOwners": {
+    "tag:vps-oversea": ["autogroup:admin"],
+    "tag:vps-cn": ["autogroup:admin"],
+    "tag:home": ["autogroup:admin"]
   },
-  &#34;nodeAttrs&#34;: [
+  "nodeAttrs": [
     {
-      &#34;target&#34;: [&#34;tag:vps-oversea&#34;],
-      &#34;ipPool&#34;: [&#34;100.98.76.0/24&#34;]
+      "target": ["tag:vps-oversea"],
+      "ipPool": ["100.98.76.0/24"]
     },
     {
-      &#34;target&#34;: [&#34;tag:vps-cn&#34;],
-      &#34;ipPool&#34;: [&#34;100.98.77.0/24&#34;]
+      "target": ["tag:vps-cn"],
+      "ipPool": ["100.98.77.0/24"]
     },
     {
-      &#34;target&#34;: [&#34;tag:home&#34;],
-      &#34;ipPool&#34;: [&#34;100.98.78.0/24&#34;]
+      "target": ["tag:home"],
+      "ipPool": ["100.98.78.0/24"]
     }
   ]
 }
@@ -524,7 +524,7 @@ ping 192.168.1.1
 ping 192.168.1.100
 ```
 
-子网发布、后台批准、ACL 放行、客户端接受路由是四个不同环节，缺少任何一个，都可能出现&#34;看起来配置了但实际不通&#34;的情况。
+子网发布、后台批准、ACL 放行、客户端接受路由是四个不同环节，缺少任何一个，都可能出现"看起来配置了但实际不通"的情况。
 
 ## 十一 Tailscale 免费计划的适用边界
 
@@ -590,7 +590,7 @@ devices:
 
 Tailscale 解决设备之间如何安全到达；Tailscale SSH 或普通 OpenSSH 负责登录认证；Linux 用户、sudoers 和强制命令负责限制操作权限。
 
-不能把&#34;能访问 22 端口&#34;等同于&#34;已经完成安全的 SSH 管理&#34;。
+不能把"能访问 22 端口"等同于"已经完成安全的 SSH 管理"。
 
 ### 2 宿主机原生 Tailscale 优先
 
@@ -654,7 +654,7 @@ Hostname：负责日常记忆
 
 最终的立场也很明确：国外 VPS 和 Hermes 侧以 Tailscale 为主；国内网络按需使用 EasyTier；只有明确需要二层网络、广播或组播时，才启用 ZeroTier。
 
-最重要的收获是：**不要为了追求一个&#34;完美网络&#34;把所有东西都重构一遍。先验证最小路径，确认真实路由和真实权限，再决定是否引入 Sidecar、代理或第二套 Overlay 网络。**
+最重要的收获是：**不要为了追求一个"完美网络"把所有东西都重构一遍。先验证最小路径，确认真实路由和真实权限，再决定是否引入 Sidecar、代理或第二套 Overlay 网络。**
 
 ## 参考
 

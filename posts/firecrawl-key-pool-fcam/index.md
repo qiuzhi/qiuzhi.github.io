@@ -5,7 +5,7 @@ Hermes 的 `web_extract` 可以用 Firecrawl 抽取网页正文，但一个 Key 
 
 这次最后没有自建完整的 Firecrawl，也没有直接使用最轻量的 Key Rotator，而是部署了 FCAM：单容器、SQLite、内存状态，集中管理 Key，再给 Hermes 发一个 Client Token。中间还顺手找出了一个额度汇总的计算 Bug。
 
-&lt;!--more--&gt;
+<!--more-->
 
 ## 一 先弄清楚我要自建什么
 
@@ -71,15 +71,15 @@ services:
     container_name: firecrawl-manager
     restart: unless-stopped
     ports:
-      - &#34;${FCAM_BIND_ADDR:-127.0.0.1}:8000:8000&#34;
+      - "${FCAM_BIND_ADDR:-127.0.0.1}:8000:8000"
     environment:
-      FCAM_ADMIN_TOKEN: &#34;${FCAM_ADMIN_TOKEN}&#34;
-      FCAM_MASTER_KEY: &#34;${FCAM_MASTER_KEY}&#34;
-      FCAM_DATABASE__PATH: &#34;/app/data/api_manager.db&#34;
-      FCAM_STATE__MODE: &#34;memory&#34;
-      FCAM_SERVER__ENABLE_DOCS: &#34;false&#34;
+      FCAM_ADMIN_TOKEN: "${FCAM_ADMIN_TOKEN}"
+      FCAM_MASTER_KEY: "${FCAM_MASTER_KEY}"
+      FCAM_DATABASE__PATH: "/app/data/api_manager.db"
+      FCAM_STATE__MODE: "memory"
+      FCAM_SERVER__ENABLE_DOCS: "false"
     volumes:
-      - &#34;./data:/app/data&#34;
+      - "./data:/app/data"
 ```
 
 配套的 `.env`：
@@ -226,8 +226,8 @@ Firecrawl 的额度接口会分别返回：
 
 ```json
 {
-  &#34;remainingCredits&#34;: 1024,
-  &#34;planCredits&#34;: 1000
+  "remainingCredits": 1024,
+  "planCredits": 1000
 }
 ```
 
@@ -319,7 +319,7 @@ FCAM 单容器运行，不加 PostgreSQL 和 Redis；Hermes 只保存 FCAM Clien
 - [firecrawl-rotator](https://github.com/xyonium/firecrawl-rotator)
 - [Firecrawl 文档：Rate Limits](https://docs.firecrawl.dev/rate-limits)
 - [Firecrawl 文档：Self-hosting](https://docs.firecrawl.dev/contributing/self-host)
-- [Hermes Agent 文档：Web Search &amp; Extract](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search)
+- [Hermes Agent 文档：Web Search & Extract](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search)
 - [FCAM Docker Hub](https://hub.docker.com/r/guangshanshui/firecrawl-manager)
 
 

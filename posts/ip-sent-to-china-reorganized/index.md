@@ -3,7 +3,7 @@
 
 「IP 送中」常被当成一个笼统故障，但真正排查时要拆开看：地理位置判断、线路路径、国内连通性和风控画像，分别对应不同的检测方法和处理策略。
 
-&lt;!--more--&gt;
+<!--more-->
 
 ## 一 背景
 
@@ -52,7 +52,7 @@ GeoIP 送中是最接近原意的一类：IP 地理位置库或目标服务自�
 ```bash
 curl -s https://ipinfo.io/json
 curl -s https://api.ip.sb/geoip
-curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E &#39;ip=|loc=|colo=&#39;
+curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E 'ip=|loc=|colo='
 ```
 
 重点看：
@@ -75,13 +75,13 @@ colo=LAX
 
 ```text
 loc=CN 或 country=CN
-=&gt; 高度疑似 GeoIP 送中
+=> 高度疑似 GeoIP 送中
 
 多个数据库结果不一致
-=&gt; 灰色状态，后续要测目标服务
+=> 灰色状态，后续要测目标服务
 
 Cloudflare 正常，但 Google 异常
-=&gt; 不奇怪，说明两边用的不是同一套判断
+=> 不奇怪，说明两边用的不是同一套判断
 ```
 
 这里有个坑：不要把 Cloudflare 的 `loc` 当成所有服务的最终答案。Cloudflare 认为是 US，不代表 Google 也认为是 US。实际要用什么服务，就要测什么服务。
@@ -149,13 +149,13 @@ IP:443
 
 ```text
 国内 ping 大面积不通
-=&gt; 只能作为参考，不能直接判死
+=> 只能作为参考，不能直接判死
 
 国内 TCP 22/443 大面积不通，海外正常
-=&gt; 更像被墙或半墙
+=> 更像被墙或半墙
 
 只有部分运营商异常
-=&gt; 可能是局部线路问题，也可能是封锁不完全
+=> 可能是局部线路问题，也可能是封锁不完全
 ```
 
 如果确认是被墙，IP-Sentinel 这类工具帮不上太多。它主要处理的是地理定位偏移和风控养护，不是 GFW 解封。
@@ -212,7 +212,7 @@ Datacenter Abuse
 ### 1 先确认出口身份
 
 ```bash
-curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E &#39;ip=|loc=|colo=&#39;
+curl -s https://www.cloudflare.com/cdn-cgi/trace | grep -E 'ip=|loc=|colo='
 curl -s https://ipinfo.io/json
 curl -s https://api.ip.sb/geoip
 ```

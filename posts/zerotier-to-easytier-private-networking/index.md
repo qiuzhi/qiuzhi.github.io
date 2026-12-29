@@ -5,7 +5,7 @@
 
 最后没有做激进迁移：ZeroTier 继续保留，EasyTier 用国内 VPS 搭了一套私有中继，作为备用链路和后续扩展的底座。
 
-&lt;!--more--&gt;
+<!--more-->
 
 ## 一 为什么又折腾一套组网
 
@@ -86,7 +86,7 @@ RPC 管理接口只绑定本机：
 
 它只服务于本机的 `easytier-cli` 和管理操作，与 P2P、Relay 及业务流量无关，不应该暴露到公网。
 
-`relay_network_whitelist = &#34;&#34;` 与 `relay_all_peer_rpc = true` 主要用于限制其他虚拟网络的数据转发、只保留发现和建链协助。私有模式已经把节点收敛到同名、同密钥网络，我的场景不需要再堆这组参数。
+`relay_network_whitelist = ""` 与 `relay_all_peer_rpc = true` 主要用于限制其他虚拟网络的数据转发、只保留发现和建链协助。私有模式已经把节点收敛到同名、同密钥网络，我的场景不需要再堆这组参数。
 
 ### 3 Docker 与配置文件
 
@@ -120,21 +120,21 @@ services:
 配置文件只读挂载，密钥使用占位符表示：
 
 ```toml
-instance_name = &#34;home&#34;
-hostname = &#34;gz-vps&#34;
-ipv4 = &#34;10.203.77.1/24&#34;
+instance_name = "home"
+hostname = "gz-vps"
+ipv4 = "10.203.77.1/24"
 dhcp = false
 
 listeners = [
-  &#34;tcp://0.0.0.0:28473&#34;,
-  &#34;udp://0.0.0.0:28473&#34;,
+  "tcp://0.0.0.0:28473",
+  "udp://0.0.0.0:28473",
 ]
 
-rpc_portal = &#34;127.0.0.1:15888&#34;
+rpc_portal = "127.0.0.1:15888"
 
 [network_identity]
-network_name = &#34;feng-private-net&#34;
-network_secret = &#34;替换为足够长的随机密钥&#34;
+network_name = "feng-private-net"
+network_secret = "替换为足够长的随机密钥"
 
 [flags]
 private_mode = true
@@ -142,7 +142,7 @@ private_mode = true
 
 EasyTier 官方支持通过多个 `-c` 加载多份配置，在同一进程中启动多个虚拟网络。如果更喜欢纯命令行，也可以运行多个容器或多个进程，每个私网使用独立的网络名、密钥、监听端口、RPC 端口和虚拟网段。
 
-`instance_name` 只是用来区分同一台机器上的多个 EasyTier 实例，不需要和其他节点一致，也不强制与配置文件名一致。不过把 `home.toml` 对应到 `instance_name = &#34;home&#34;`，以后维护会轻松很多。
+`instance_name` 只是用来区分同一台机器上的多个 EasyTier 实例，不需要和其他节点一致，也不强制与配置文件名一致。不过把 `home.toml` 对应到 `instance_name = "home"`，以后维护会轻松很多。
 
 ## 四 OpenWrt 和安卓接入
 
@@ -209,7 +209,7 @@ EasyTier 没有另开一组类似 TURN 的中继端口。P2P 失败后，业务�
 例如两端可以分别通过不同传输接入：
 
 ```text
-安卓 ──UDP:28473──&gt; VPS Relay ──TCP:28473──&gt; OpenWrt
+安卓 ──UDP:28473──> VPS Relay ──TCP:28473──> OpenWrt
 ```
 
 VPS 只需开放配置中的监听端口；RPC 的 `15888` 不参与中继。P2P 打洞阶段可能出现由 NAT 动态分配的公网端口，但这不意味着 VPS 防火墙需要开放一大片随机入站端口。
