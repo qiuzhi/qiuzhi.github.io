@@ -3,9 +3,9 @@
 
 博客能打开，不代表博客更新成功。上午升级 Hugo 和 FixIt 后，GitHub Pages 已经换了新首页，晚上看 Vercel，还是旧样式；Cloudflare Pages 更直接，连文章都没构建出来。
 
-三家拿的是同一个 GitHub 仓库，结果却不一样。问题不在 Markdown，也不在主题文件本身，而在每家平台各自决定用什么版本的 Hugo、怎么跑构建命令。
+三家拿的是同一个 GitHub 仓库，结果却不一样。真正的差别在构建环节：每家平台用的 Hugo 版本和构建命令都可能不同。
 
-这次折腾最后留下的判断很简单：多条部署链路不能靠「都连着同一个仓库」来保证同步，构建环境和构建入口也得统一。
+折腾到最后我才发现，三条部署链不能只看它们是不是连着同一个仓库，构建环境和入口也得对齐。
 
 <!--more-->
 
@@ -13,7 +13,7 @@
 
 翻了下 2023 年写的[《从Hexo迁移到Hugo》](/posts/migrate-from-hexo-to-hugo/)，当时看中 Hugo 的一点是「独立二进制文件，简洁高效」。那时的发布方法也简单，VS Code 写完文章，提交到 GitHub，剩下的交给 Vercel。
 
-后来又接上了 GitHub Pages 和 Cloudflare Pages。发文章的动作没变，还是提交一份 Markdown；变化只是，同一份源码现在要被三套环境各自构建一遍。
+后来又接上了 GitHub Pages 和 Cloudflare Pages。发文章的动作没变，还是提交一份 Markdown；真正不同的是，三套环境都要各自把这份源码构建一遍。
 
 ```text
 博客源码（master）
@@ -22,7 +22,7 @@
 └── Cloudflare Pages → 项目构建设置 → build-vercel.sh → public/
 ```
 
-GitHub Pages 用的是 Actions 生成后推到发布仓库的网页，另外两家则自己拉源码、生成网页。也就是说，我只在 Actions 里换 Hugo，Vercel 和 Cloudflare Pages 并不会跟着换。
+GitHub Pages 用的是 Actions 生成后推到发布仓库的网页，另外两家则自己拉源码、生成网页。所以我只在 Actions 里换 Hugo，Vercel 和 Cloudflare Pages 并不会跟着换。
 
 ## 二 先把 Hugo 和主题升上去
 
@@ -35,7 +35,7 @@ git submodule status
 
 第一条命令里，`themes/FixIt` 和 `themes/shortcode-docs-bookmark` 对应的文件模式都是 `160000`。这两个是 Git 子模块，博客仓库记的是它们各自的提交号。第二条命令可以看本地实际检出了哪个版本。光改 `params.toml` 里的 `version`，下次拉下来的还是原来那份主题。
 
-我用的 Hugo Extended 从 `0.136.2` 升到了 `0.173.2`。旧首页显示的主题版本是 `v0.3.17-30a67c4b`，这次换成了 `v1.0.0-rc.5`，还是候选版。书签组件是单独的项目，配合 FixIt v1，一并换成了 `v2.0.0`。[1]
+我用的 Hugo Extended 从 `0.136.2` 升到了 `0.173.2`。旧首页显示的主题版本是 `v0.3.17-30a67c4b`，这次换成了 `v1.0.0-rc.5`，还是候选版。书签组件是单独的项目，这次也跟着换成了 `v2.0.0`。[1]
 
 ### 1 第一次就卡在一个参数上
 
@@ -52,7 +52,7 @@ ERROR command error: unknown shorthand flag: 'v' in -v
 
 FixIt 升到 v1，不少参数换了名字，原来放在 `page` 下面的配置也往上挪了一层。另外还得单独安装 Dart Sass。[2]
 
-我的配置是分文件放的，拿 `config/_default/params.toml` 里的几项举例：
+配置是分文件放的，先看 `config/_default/params.toml`：
 
 | 旧配置 | 新配置 |
 | --- | --- |
@@ -90,7 +90,7 @@ Command "hugo --gc" exited with 1
 Dart Sass not found; install it or add its location to PATH
 ```
 
-再把 Dart Sass `1.99.0` 加进去，构建通过。至少能确定一件事：新版主题少不了 Dart Sass。至于 Vercel 当时具体停在哪一步，单凭那句 `exited with 1` 看不出来。
+再把 Dart Sass `1.99.0` 加进去，构建通过。把 Sass 加进去就能过，说明新版主题确实离不开它。至于 Vercel 当时具体停在哪一步，单凭那句 `exited with 1` 看不出来。
 
 这次索性把 Vercel 的构建方法也写进仓库。根目录下增加 `vercel.json`，指定安装命令、构建脚本和输出目录。[4]
 
@@ -105,13 +105,13 @@ Dart Sass not found; install it or add its location to PATH
 
 `scripts/build-vercel.sh` 负责下载指定版本的 Hugo Extended 和 Dart Sass，优先使用刚下载的程序。我的博客还会从 Git 记录取文章的修改时间，碰到浅克隆，脚本就先用 `git fetch --unshallow` 补齐历史。
 
-GitHub Actions 也按同样的版本准备工具。两套构建都用 Hugo `0.173.2`、Dart Sass `1.99.0` 和 Node.js 22，装好依赖后统一执行 `npm run build`。Hugo 和 Dart Sass 的版本号目前仍写在两处，下次升级得记得同时改 `.github/workflows/autodeploy.yml` 和 `scripts/build-vercel.sh`。
+GitHub Actions 也固定了这几项版本。装好依赖后，Actions 和 Vercel 都跑 `npm run build`。Hugo 和 Dart Sass 的版本号目前仍写在两处，下次升级得记得同时改 `.github/workflows/autodeploy.yml` 和 `scripts/build-vercel.sh`。
 
 ## 四 网页生成完还差一步
 
 本地构建通过后，又冒出一条加密提示。我的博客里有需要输入密码才能看的页面，按新版 FixIt 的做法，Hugo 生成网页以后，还要再对这些内容做一次加密处理。[5]
 
-所以我干脆把构建命令统一起来，别让 GitHub Actions、Vercel 和 Cloudflare Pages 各自维护一套。否则哪天漏改一边，又得重新排查。
+于是我把三家平台的构建入口收成同一条，免得以后漏改一边，又得重新查。
 
 `package.json` 里跟构建有关的部分如下，`package-lock.json` 一起提交。
 
@@ -128,7 +128,7 @@ GitHub Actions 也按同样的版本准备工具。两套构建都用 Hugo `0.17
 }
 ```
 
-现在跑 `npm run build`，Hugo 成功后，npm 会接着执行 `postbuild`。先加密，再检查，哪一步出错都不往下发布。直接执行 `hugo` 就少了后面这两步。
+现在跑 `npm run build`，Hugo 过了才会做加密；校验不过，流程就停在这里，不会继续发布。直接执行 `hugo` 就少了后面这两步。
 
 我还在临时目录里故意跳过后处理，只跑 Hugo，再执行 `npm run verify:encryption`，果然没通过。
 
@@ -152,7 +152,7 @@ GitHub Actions 也按同样的版本准备工具。两套构建都用 Hugo `0.17
 
 ### 1 从一条报错翻到上午的提交
 
-Vercel 那次只拿到错误摘要，Cloudflare 的构建日志却完整得多，问题很快就指到了 Hugo：
+Vercel 那次只拿到错误摘要，Cloudflare 的构建日志却完整得多，直接把问题指到了 Hugo：
 
 ```text
 Executing user command: hugo
@@ -169,7 +169,7 @@ function "try" not defined
 
 往前翻部署记录，上午 9 点 26 分，更新主题的那次提交 `3b1d800` 就已经失败了。算上这次，接连失败了 7 次。晚上 10 点 28 分发这篇文章的那次，报的也是同一个错。
 
-日志前面还出现了一条 `npm WARN EBADENGINE`。发完这篇文章，我又把 `package.json` 里的 `engines.node` 设成了 `26.x`，GitHub Actions 也改成从这里读版本。Cloudflare 还在用 Node.js `18.17.1`。这条警告没拦住安装，真正让构建停下来的是后面的模板报错。
+日志前面还出现了一条 `npm WARN EBADENGINE`。发完这篇文章，我又把 `package.json` 里的 `engines.node` 设成了 `26.x`，GitHub Actions 也改成从这里读版本。Cloudflare 还在用 Node.js `18.17.1`。这条警告没拦住安装，构建是在后面的模板报错处停下来的。
 
 ### 2 在 Cloudflare 上跑了一遍 Vercel 的脚本
 
@@ -208,7 +208,7 @@ npm run build
 
 平时发文章也不用把 `public/` 再传一遍。把 Markdown 放在 `content/posts/`，提交到 `master` 就行。下次再升级主题，除了看 GitHub Actions 跑没跑完，还得去 Vercel 和 Cloudflare Pages 看看，最新一次部署成功的到底是哪次提交。
 
-这次真正麻烦的不是把 Hugo 升上去，而是三家平台各自有一套默认规则。源码相同只是起点，版本、构建命令和最终页面都对上，才算真的同步。
+Hugo 很快就升上去了，后面费时间的是三家平台各自的默认规则。仓库相同还不够，版本、构建命令和最终页面也得对上。
 
 回头又看了一眼当年那篇博文。我把 Hugo 的「简洁高效」记得挺清楚，倒忘了排在第一条的迁移理由：
 
