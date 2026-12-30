@@ -17,9 +17,9 @@
 
 ```text
 博客源码（master）
-├── GitHub Actions   → autodeploy.yml → 发布仓库的 gh-pages 分支
-├── Vercel           → vercel.json → build-vercel.sh → public/
-└── Cloudflare Pages → 项目构建设置 → build-vercel.sh → public/
+├── GitHub Actions   → 生成 public/ → 发布仓库的 gh-pages 分支 → GitHub Pages
+├── Vercel           → 自己拉源码 → 独立构建 → Vercel
+└── Cloudflare Pages → 自己拉源码 → 独立构建 → Cloudflare Pages
 ```
 
 GitHub Pages 用的是 Actions 生成后推到发布仓库的网页，另外两家则自己拉源码、生成网页。所以我只在 Actions 里换 Hugo，Vercel 和 Cloudflare Pages 并不会跟着换。
@@ -72,7 +72,7 @@ FixIt 升到 v1，不少参数换了名字，原来放在 `page` 下面的配置
 
 上午 9 点 26 分，升级任务把网页推到了发布仓库。新旧首页一对比，文章还是那几篇，只是全屏的个人简介把它们挤到了第二屏。发文热力图挺好看，留着。下面的圆角卡片想换样式，主题配置里只能改成双列，卡片还是那个卡片，算了。
 
-## 三 Vercel 为什么还是旧版
+## 三 Vercel 为什么没跟着更新
 
 晚上在 Vercel 里看到，更新主题和删除临时工作流的两次提交都部署失败了。线上还能打开，返回的却是 Hugo `0.136.2` 和旧版 FixIt。
 
@@ -103,15 +103,15 @@ Dart Sass not found; install it or add its location to PATH
 }
 ```
 
-`scripts/build-vercel.sh` 负责下载指定版本的 Hugo Extended 和 Dart Sass，优先使用刚下载的程序。我的博客还会从 Git 记录取文章的修改时间，碰到浅克隆，脚本就先用 `git fetch --unshallow` 补齐历史。
+当时的 `scripts/build-vercel.sh` 负责下载指定版本的 Hugo Extended 和 Dart Sass，优先使用刚下载的程序。我的博客还会从 Git 记录取文章的修改时间，碰到浅克隆，脚本就先用 `git fetch --unshallow` 补齐历史。
 
-GitHub Actions 也固定了这几项版本。装好依赖后，Actions 和 Vercel 都跑 `npm run build`。Hugo 和 Dart Sass 的版本号目前仍写在两处，下次升级得记得同时改 `.github/workflows/autodeploy.yml` 和 `scripts/build-vercel.sh`。
+GitHub Actions 也固定了这几项版本。装好依赖后，Actions 和 Vercel 都跑 `npm run build`。在后面的重构之前，Hugo 和 Dart Sass 的版本号还分散在工作流和 `scripts/build-vercel.sh` 两处。
 
 ## 四 网页生成完还差一步
 
 本地构建通过后，又冒出一条加密提示。我的博客里有需要输入密码才能看的页面，按新版 FixIt 的做法，Hugo 生成网页以后，还要再对这些内容做一次加密处理。[5]
 
-于是我把三家平台的构建入口收成同一条，免得以后漏改一边，又得重新查。
+于是我先把构建命令统一到 `npm run build`，让加密和校验不再被某个平台漏掉。
 
 `package.json` 里跟构建有关的部分如下，`package-lock.json` 一起提交。
 
@@ -134,7 +134,7 @@ GitHub Actions 也固定了这几项版本。装好依赖后，Actions 和 Verce
 
 按完整流程再跑一遍，检查了当时生成的 194 个 HTML 文件，找到了 1 个需要保护的模板，已加密。首页、[《AI Agent 随记》](/posts/use-ai-agent/)和主样式文件，加密前后逐个对比，内容都没变。
 
-## 五 最后再打开两个站看看
+## 五 先把两个站对上
 
 晚上 9 点 12 分提交修复。这次跑的是日常发文用的 `autodeploy.yml`。拿同一个源码提交号去两边对，GitHub Actions 成功，Vercel 也变成了 `READY`。
 
@@ -142,11 +142,11 @@ GitHub Actions 也固定了这几项版本。装好依赖后，Actions 和 Verce
 
 还有个小插曲。发布仓库和 Vercel 上的受保护页面都已经加密，正式域名访问同一页，EdgeOne 却还命中旧缓存。晚上 10 点多再用原地址访问，拿到的也是加密后的页面。缓存更新了，发布仓库里的历史版本还在，这是两回事。
 
-## 六 Cloudflare Pages 的「0 秒」
+## 六 Cloudflare Pages 为什么又失败
 
 我当时以为这次升级已经收尾，文章也发出去了。后来一看 Cloudflare Pages，才发现它根本没跟上。
 
-晚上 11 点，我改了下仓库的 `README.md`。只改了这么一个文件，GitHub 上这次提交的旁边却挂了个红叉。点开一看，Cloudflare Pages 构建失败，用时 `0s`。
+晚上 11 点，我改了下仓库的 `README.md`。只改了这么一个文件，GitHub 上这次提交的旁边却挂了个红叉。点开一看，Cloudflare Pages 构建失败，界面显示用时 `0s`，看起来像根本没开始构建。
 
 `README.md` 不在 `autodeploy.yml` 监听的路径里，这次提交连 GitHub Actions 的部署任务都没触发。Cloudflare Pages 倒是跑了，查了下构建阶段的起止时间，前后用了将近 7 秒。
 
@@ -171,13 +171,15 @@ function "try" not defined
 
 日志前面还出现了一条 `npm WARN EBADENGINE`。发完这篇文章，我又把 `package.json` 里的 `engines.node` 设成了 `26.x`，GitHub Actions 也改成从这里读版本。Cloudflare 还在用 Node.js `18.17.1`。这条警告没拦住安装，构建是在后面的模板报错处停下来的。
 
-### 2 在 Cloudflare 上跑了一遍 Vercel 的脚本
+### 2 先让 Cloudflare 跑起来
 
 光把 `HUGO_VERSION` 改成 `0.173.2` 也不够。日志里写得很清楚，Cloudflare 执行的命令只有一个 `hugo`。还得装 Dart Sass，网页生成以后还有加密和检查。
 
 再看前面写的 `build-vercel.sh`，名字里虽然带着 `vercel`，脚本里却没用到 Vercel 的接口。Cloudflare 已经按锁文件装好了依赖，正好接着跑这个脚本。
 
 我把 Cloudflare Pages 项目的构建设置和环境变量都改了，生产、预览两个环境一起改。[6][7]
+
+这张表记录的是当时先把 Cloudflare 救活时的配置，后面又把入口换成了 `build-cloudflare.sh`，构建核心则统一收进 `build-hugo.sh`。
 
 | 配置项 | 原来 | 现在 |
 | --- | --- | --- |
@@ -196,7 +198,28 @@ Success: Your site was deployed!
 
 这次不用再看首页的个人简介占了几屏，拿这篇文章就能试。主站、Vercel 和 Cloudflare Pages 上的文章地址都返回了 `200`，把三份 HTML 拿来一比，文件校验值也一样。
 
-### 3 给自己留个备忘
+## 七 把三套构建收成一套
+
+### 1 跑通以后还留着一个问题
+
+Cloudflare 跑通以后，代码里还留着一个问题：GitHub Actions 把 Hugo 和 Dart Sass 的安装步骤写在工作流里，Vercel 和 Cloudflare 又各有入口，公共逻辑分散在 `build-vercel.sh` 里。下次再升级工具链，还是得记得改好几处。
+
+### 2 一个公共脚本，三个入口
+
+后来又把三套构建合成了一套。新增 `scripts/build-hugo.sh`，把三家都需要的部分放到一个地方：检查 Linux 和 CPU 架构，确认 Node.js 是 26.x，下载 Hugo Extended `0.173.2` 和 Dart Sass `1.99.0`，必要时补齐浅克隆的 Git 历史，最后执行 `npm run build`。
+
+Vercel 的 `build-vercel.sh` 和 Cloudflare 的 `build-cloudflare.sh` 只负责各自的入口，真正的构建交给 `build-hugo.sh`。GitHub Actions 也删掉了原来单独安装 Hugo 和 Dart Sass 的步骤，改成直接运行这个公共脚本。以后升级 Hugo 或 Sass，只改公共脚本里的版本号，不用三边分别找一遍。
+
+```text
+博客源码（master）
+├── GitHub Actions   → build-hugo.sh → 发布仓库的 gh-pages 分支 → GitHub Pages
+├── Vercel           → build-vercel.sh → build-hugo.sh → public/
+└── Cloudflare Pages → build-cloudflare.sh → build-hugo.sh → public/
+```
+
+这次重构没有换版本，只是把原来散在三个地方的逻辑收了回来。改完以后，GitHub Actions、Vercel、Cloudflare Pages 和本地构建都跑通了；本地加密校验扫过 203 个 HTML 文件后通过。
+
+### 3 以后怎么构建
 
 以后换台机器，拉好源码，装好 Hugo Extended、Dart Sass 和 Node.js，在博客根目录执行：
 
