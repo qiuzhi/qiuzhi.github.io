@@ -1,4 +1,4 @@
-# Hugo 博客升级折腾记
+# 给 Hugo 博客升了个级
 
 
 博客能打开，不代表博客更新成功。上午升级 Hugo 和 FixIt 后，GitHub Pages 已经换了新首页，晚上看 Vercel，还是旧样式；Cloudflare Pages 更直接，连文章都没构建出来。
