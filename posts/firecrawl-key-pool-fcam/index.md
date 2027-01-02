@@ -5,7 +5,7 @@ Hermes 的 `web_extract` 可以用 Firecrawl 抽取网页正文，但一个 Key 
 
 这次最后没有自建完整的 Firecrawl，也没有直接使用最轻量的 Key Rotator，而是部署了 FCAM：单容器、SQLite、内存状态，集中管理 Key，再给 Hermes 发一个 Client Token。中间还顺手找出了一个额度汇总的计算 Bug。
 
-<!--more-->
+
 
 ## 一 先弄清楚我要自建什么
 

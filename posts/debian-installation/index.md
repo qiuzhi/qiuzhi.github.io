@@ -3,7 +3,7 @@
 
 CentOS离场，把玩debian。
 
-<!--more-->
+
 
 > 适用版本：11（Bullseye）
 

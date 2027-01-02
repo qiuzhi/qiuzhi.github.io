@@ -5,7 +5,7 @@
 
 这个问题后来牵出了 Tailscale、Docker 网络、Tailscale SSH、子网路由、IP Pool、ZeroTier 和 EasyTier。真正有价值的结论，不是记住"某个参数怎么写"，而是把几个经常混在一起的问题拆开：网络是否可达、由谁发起连接、SSH 如何认证，以及家庭局域网如何安全转发出去。
 
-<!--more-->
+
 
 ## 一 起点：让 Hermes 访问宿主机与 VPS
 
